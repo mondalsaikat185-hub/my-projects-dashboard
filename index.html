@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Projects Dashboard</title>
+  <meta name="description" content="Saikat Mondal — Personal Project Dashboard" />
+  <meta name="theme-color" content="#22C55E" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --green:#22C55E;--green-glow:rgba(34,197,94,0.15);--green-dim:rgba(34,197,94,0.08);
+      --bg:#050505;--surface:#0c0c0c;--card:#111113;--card-hover:#161618;
+      --border:rgba(255,255,255,0.06);--border-hover:rgba(34,197,94,0.4);
+      --text:#f0f0f0;--muted:rgba(255,255,255,0.4);--subtle:rgba(255,255,255,0.12);
+      --red:#ef4444;--yellow:#f59e0b;--blue:#3b82f6;
+    }
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+
+    /* ── Ambient ── */
+    .ambient{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+    .ambient::before{content:'';position:absolute;width:600px;height:600px;top:-200px;left:-100px;background:radial-gradient(circle,rgba(34,197,94,0.06) 0%,transparent 70%);animation:float 20s ease-in-out infinite}
+    .ambient::after{content:'';position:absolute;width:500px;height:500px;bottom:-150px;right:-100px;background:radial-gradient(circle,rgba(34,197,94,0.04) 0%,transparent 70%);animation:float 25s ease-in-out infinite reverse}
+    @keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,30px)}}
+    @keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:0.4}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes cardIn{to{opacity:1;transform:translateY(0)}}
+
+    /* ── Header ── */
+    header{position:sticky;top:0;z-index:50;background:rgba(5,5,5,0.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between}
+    .logo{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:800;letter-spacing:-0.5px}
+    .logo-icon{width:32px;height:32px;border-radius:8px;object-fit:cover}
+    .logo span{background:linear-gradient(135deg,#22C55E,#10B981);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .header-right{display:flex;align-items:center;gap:10px}
+    .header-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse-dot 2s ease-in-out infinite}
+    .status-text{font-size:12px;color:var(--muted);font-weight:500}
+    .sync-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);transition:background 0.4s;cursor:help}
+    .sync-dot.syncing{background:var(--yellow);animation:pulse-dot 0.8s ease-in-out infinite}
+    .sync-dot.synced{background:var(--green)}
+    .sync-dot.error{background:var(--red)}
+    .icon-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;transition:all 0.2s;flex-shrink:0}
+    .icon-btn:hover{border-color:var(--border-hover);color:var(--green)}
+    #installBtn{background:linear-gradient(135deg,#22C55E,#16A34A);color:#000;border:none;padding:8px 16px;font-weight:700;font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border-radius:6px;display:none;transition:all 0.2s;font-family:inherit}
+    #installBtn:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(34,197,94,0.3)}
+
+    /* ── Setup Banner ── */
+    .setup-banner{display:none;position:relative;z-index:1;margin:16px 32px 0;border-radius:12px;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);padding:14px 20px;align-items:center;justify-content:space-between;gap:16px}
+    .setup-banner p{font-size:13px;color:var(--muted);line-height:1.5}
+    .setup-banner p strong{color:#f59e0b}
+
+    /* ── Hero ── */
+    .hero{position:relative;z-index:1;padding:64px 32px 40px;max-width:1100px;margin:0 auto}
+    .hero-badge{display:inline-flex;align-items:center;gap:6px;background:var(--green-dim);border:1px solid rgba(34,197,94,0.15);border-radius:100px;padding:6px 16px;font-size:11px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:24px}
+    .hero-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse-dot 2s ease-in-out infinite}
+    .hero h1{font-size:clamp(32px,6vw,56px);font-weight:900;letter-spacing:-2px;line-height:1.05}
+    .hero h1 .gradient{background:linear-gradient(135deg,#22C55E 0%,#10B981 50%,#059669 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .hero p{color:var(--muted);margin-top:16px;font-size:16px;line-height:1.7;max-width:540px}
+    .hero-stats{display:flex;gap:32px;margin-top:32px;padding-top:32px;border-top:1px solid var(--border)}
+    .stat{display:flex;flex-direction:column;gap:4px}
+    .stat-num{font-size:28px;font-weight:800;color:var(--green)}
+    .stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;font-weight:500}
+
+    /* ── Grid ── */
+    .grid{position:relative;z-index:1;padding:16px 32px 120px;max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+
+    /* ── Card ── */
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px;transition:all 0.3s cubic-bezier(0.4,0,0.2,1);position:relative;overflow:hidden;opacity:0;transform:translateY(20px);animation:cardIn 0.5s ease forwards}
+    .card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(34,197,94,0.03) 0%,transparent 60%);opacity:0;transition:opacity 0.3s}
+    .card:not(.is-locked):hover{border-color:var(--border-hover);background:var(--card-hover);transform:translateY(-4px);box-shadow:0 20px 60px rgba(0,0,0,0.4),0 0 40px rgba(34,197,94,0.05)}
+    .card:hover::before{opacity:1}
+    .card.is-locked{border-color:rgba(239,68,68,0.15)}
+
+    .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+    .card-icon-wrap{width:48px;height:48px;border-radius:12px;background:var(--green-dim);display:flex;align-items:center;justify-content:center;font-size:24px;border:1px solid rgba(34,197,94,0.1);flex-shrink:0}
+    .card-btns{display:flex;align-items:center;gap:5px}
+    .cbtn{width:28px;height:28px;border-radius:7px;background:var(--subtle);border:none;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;cursor:pointer;transition:all 0.2s;flex-shrink:0}
+    .cbtn:hover{background:var(--green-dim);color:var(--green)}
+    .cbtn.danger:hover{background:rgba(239,68,68,0.12);color:var(--red)}
+    .cbtn.locked-icon{color:rgba(239,68,68,0.7)}
+    .card-arrow{width:32px;height:32px;border-radius:8px;background:var(--subtle);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;transition:all 0.3s;text-decoration:none;flex-shrink:0}
+    .card:not(.is-locked):hover .card-arrow{background:var(--green);color:#000;transform:translate(2px,-2px)}
+
+    .card-tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--green);padding:4px 10px;background:var(--green-dim);border-radius:4px;width:fit-content}
+    .card h2{font-size:17px;font-weight:700;letter-spacing:-0.3px}
+    .card p{font-size:13px;color:var(--muted);line-height:1.7;flex:1}
+
+    /* Lock overlay on hover */
+    .lock-veil{position:absolute;inset:0;background:rgba(5,5,5,0.65);backdrop-filter:blur(3px);border-radius:16px;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.25s}
+    .card.is-locked:hover .lock-veil{opacity:1;pointer-events:auto}
+    .lock-veil-inner{text-align:center}
+    .lock-veil-inner .lv-icon{font-size:36px;margin-bottom:10px}
+    .lock-veil-inner p{font-size:12px;color:var(--muted);margin-bottom:14px}
+    .unlock-btn{background:var(--green);color:#000;border:none;padding:9px 22px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;transition:transform 0.2s}
+    .unlock-btn:hover{transform:translateY(-1px)}
+
+    /* Empty state */
+    .empty{grid-column:1/-1;text-align:center;padding:80px 20px;color:var(--muted)}
+    .empty .empty-ico{font-size:64px;margin-bottom:16px}
+    .empty h3{font-size:20px;font-weight:700;color:var(--text);margin-bottom:8px}
+    .empty p{font-size:14px;line-height:1.7}
+
+    /* ── FAB ── */
+    .fab{position:fixed;bottom:32px;right:32px;z-index:90;width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#22C55E,#16A34A);border:none;color:#000;font-size:26px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 32px rgba(34,197,94,0.4);transition:all 0.3s;font-family:inherit}
+    .fab:hover{transform:translateY(-4px) scale(1.05);box-shadow:0 16px 40px rgba(34,197,94,0.5)}
+    .fab:active{transform:scale(0.95)}
+
+    /* ── Modal ── */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity 0.2s;pointer-events:none}
+    .overlay.open{opacity:1;pointer-events:auto}
+    .modal{background:#111113;border:1px solid var(--border);border-radius:20px;padding:32px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;transform:scale(0.95) translateY(12px);transition:transform 0.25s;position:relative}
+    .overlay.open .modal{transform:scale(1) translateY(0)}
+    .modal.narrow{max-width:380px}
+    .modal h2{font-size:20px;font-weight:800;margin-bottom:4px}
+    .modal .msub{font-size:13px;color:var(--muted);margin-bottom:24px;line-height:1.6}
+    .mclose{position:absolute;top:20px;right:20px;background:var(--subtle);border:none;color:var(--muted);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+    .mclose:hover{color:var(--text);background:rgba(255,255,255,0.1)}
+
+    /* ── Form ── */
+    .fg{margin-bottom:16px}
+    .fg label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+    .fg input,.fg textarea{width:100%;background:#0a0a0a;border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-family:inherit;font-size:14px;transition:border-color 0.2s;outline:none;resize:vertical}
+    .fg input:focus,.fg textarea:focus{border-color:var(--green)}
+    .fg textarea{min-height:76px}
+    .fg .hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
+    .frow{display:grid;grid-template-columns:80px 1fr;gap:12px}
+    .info-box{background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.15);border-radius:10px;padding:14px;margin-bottom:20px;font-size:12px;color:var(--muted);line-height:1.7}
+    .info-box strong{color:var(--green)}
+
+    /* ── Buttons ── */
+    .btn{padding:11px 22px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;transition:all 0.2s;border:none}
+    .btn-primary{background:linear-gradient(135deg,#22C55E,#16A34A);color:#000}
+    .btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(34,197,94,0.3)}
+    .btn-ghost{background:var(--subtle);color:var(--text)}
+    .btn-ghost:hover{background:rgba(255,255,255,0.15)}
+    .btn-danger{background:rgba(239,68,68,0.1);color:var(--red);border:1px solid rgba(239,68,68,0.2)}
+    .btn-danger:hover{background:rgba(239,68,68,0.2)}
+    .brow{display:flex;gap:10px;justify-content:flex-end;margin-top:24px;flex-wrap:wrap}
+
+    /* ── Toast ── */
+    #toasts{position:fixed;top:76px;right:20px;z-index:400;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+    .toast{background:#18181a;border:1px solid var(--border);border-radius:10px;padding:12px 16px;font-size:13px;display:flex;align-items:center;gap:10px;pointer-events:auto;transform:translateX(130%);transition:transform 0.3s ease;max-width:300px;box-shadow:0 8px 32px rgba(0,0,0,0.5)}
+    .toast.show{transform:translateX(0)}
+    .toast.ok{border-color:rgba(34,197,94,0.3)}
+    .toast.err{border-color:rgba(239,68,68,0.3)}
+    .toast.inf{border-color:rgba(59,130,246,0.3)}
+
+    /* ── Install Banner ── */
+    #installBanner{display:none;position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:rgba(17,17,19,0.95);backdrop-filter:blur(20px);border:1px solid var(--border-hover);padding:18px 22px;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.5);z-index:100;align-items:center;gap:14px;max-width:460px;width:calc(100% - 48px)}
+    #installBanner p{font-size:13px;flex:1;line-height:1.5}
+    #installBanner p span{color:var(--green);font-weight:700}
+    #bannerInstall{background:linear-gradient(135deg,#22C55E,#16A34A);color:#000;border:none;padding:9px 18px;font-weight:700;font-size:11px;text-transform:uppercase;cursor:pointer;border-radius:8px;white-space:nowrap;font-family:inherit}
+    #bannerClose{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:4px}
+
+    /* ── Footer ── */
+    footer{position:relative;z-index:1;text-align:center;padding:40px 20px;border-top:1px solid var(--border)}
+    footer p{color:var(--muted);font-size:12px;letter-spacing:0.5px}
+    footer .fb{color:var(--green);font-weight:600}
+
+    /* ── Loader ── */
+    .loader{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;align-items:center;justify-content:center;transition:opacity 0.5s,visibility 0.5s}
+    .loader.hide{opacity:0;visibility:hidden}
+    .loader-ring{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--green);border-radius:50%;animation:spin 0.8s linear infinite}
+
+    @media(max-width:600px){
+      header{padding:0 16px;height:56px}
+      .status-text{display:none}
+      .hero{padding:48px 20px 32px}
+      .hero-stats{gap:20px;flex-wrap:wrap}
+      .grid{padding:12px 16px 120px;gap:14px;grid-template-columns:1fr}
+      .fab{bottom:24px;right:20px}
+      .setup-banner{margin:12px 16px 0}
+    }
+  </style>
+</head>
+<body>
+
+<div class="loader" id="loader"><div class="loader-ring"></div></div>
+<div class="ambient"></div>
+
+<!-- ══ Header ══ -->
+<header>
+  <div class="logo">
+    <img class="logo-icon" src="/icon-192.png" alt="Logo" onerror="this.style.display='none'" />
+    <div><span>My</span> Projects</div>
+  </div>
+  <div class="header-right">
+    <div class="sync-dot" id="syncDot" title="Not connected to cloud"></div>
+    <div class="header-dot"></div>
+    <span class="status-text">All Systems Online</span>
+    <button class="icon-btn" onclick="openSetup()" title="Settings / Cloud Sync">⚙️</button>
+    <button id="installBtn" onclick="triggerInstall()">⬇ Install</button>
+  </div>
+</header>
+
+<!-- Setup Banner -->
+<div class="setup-banner" id="setupBanner">
+  <p>⚠️ <strong>Cloud sync not configured.</strong> Set up GitHub Gist to recover your projects if you reinstall the app.</p>
+  <button class="btn btn-primary" style="padding:8px 16px;font-size:12px;white-space:nowrap" onclick="openSetup()">Setup Now</button>
+</div>
+
+<!-- ══ Hero ══ -->
+<div class="hero">
+  <div class="hero-badge">Dashboard</div>
+  <h1>Project<br><span class="gradient">Dashboard</span></h1>
+  <p>All your important applications — organized, secured, and accessible from anywhere.</p>
+  <div class="hero-stats" id="heroStats"></div>
+</div>
+
+<!-- ══ Project Grid ══ -->
+<div class="grid" id="grid"></div>
+
+<!-- FAB: Add Project -->
+<button class="fab" onclick="openAdd()" title="Add New Project">+</button>
+
+<!-- Install Banner -->
+<div id="installBanner">
+  <p>Install <span>My Projects</span> as an app for instant access.</p>
+  <button id="bannerInstall" onclick="triggerInstall()">Install</button>
+  <button id="bannerClose" onclick="document.getElementById('installBanner').style.display='none'">✕</button>
+</div>
+
+<footer>
+  <p><span class="fb">Saikat Mondal</span> &nbsp;·&nbsp; All Rights Reserved &nbsp;·&nbsp; Secured & Fast via Vercel</p>
+</footer>
+
+<!-- ══════════════════════════════════════════
+     MODAL 1 — Add / Edit Project
+══════════════════════════════════════════ -->
+<div class="overlay" id="mProject">
+  <div class="modal">
+    <button class="mclose" onclick="closeModal('mProject')">✕</button>
+    <h2 id="mProjTitle">Add Project</h2>
+    <p class="msub" id="mProjSub">Fill in the details for your new project</p>
+    <div class="frow">
+      <div class="fg">
+        <label>Icon</label>
+        <input type="text" id="fIcon" placeholder="📝" maxlength="4" style="text-align:center;font-size:20px" />
+      </div>
+      <div class="fg">
+        <label>Tag / Category</label>
+        <input type="text" id="fTag" placeholder="Office AI" maxlength="20" />
+      </div>
+    </div>
+    <div class="fg">
+      <label>Project Title</label>
+      <input type="text" id="fTitle" placeholder="My App Name" maxlength="50" />
+    </div>
+    <div class="fg">
+      <label>Description</label>
+      <textarea id="fDesc" placeholder="What does this project do?"></textarea>
+    </div>
+    <div class="fg">
+      <label>URL / Link</label>
+      <input type="url" id="fUrl" placeholder="https://your-app.vercel.app" />
+      <p class="hint">Paste your GitHub Pages or Vercel link here</p>
+    </div>
+    <div class="brow">
+      <button class="btn btn-ghost" onclick="closeModal('mProject')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitProject()">Save Project</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MODAL 2 — Password (Lock / Unlock)
+══════════════════════════════════════════ -->
+<div class="overlay" id="mPassword">
+  <div class="modal narrow">
+    <button class="mclose" onclick="closeModal('mPassword')">✕</button>
+    <h2 id="mPwdTitle">🔒 Lock Project</h2>
+    <p class="msub" id="mPwdSub">Set a password to protect this project</p>
+    <div class="fg">
+      <label id="mPwdLabel">Password</label>
+      <input type="password" id="fPwd" placeholder="Enter password" autocomplete="new-password" />
+    </div>
+    <div class="fg" id="fPwdConfirmWrap">
+      <label>Confirm Password</label>
+      <input type="password" id="fPwdConfirm" placeholder="Re-enter password" autocomplete="new-password" />
+    </div>
+    <div class="brow">
+      <button class="btn btn-ghost" onclick="closeModal('mPassword')">Cancel</button>
+      <button class="btn btn-primary" id="mPwdOk" onclick="submitPwd()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MODAL 3 — Setup / Cloud Sync
+══════════════════════════════════════════ -->
+<div class="overlay" id="mSetup">
+  <div class="modal">
+    <button class="mclose" onclick="closeModal('mSetup')">✕</button>
+    <h2>⚙️ Settings &amp; Cloud Sync</h2>
+    <p class="msub">Connect GitHub Gist so your projects are backed up and can be recovered after reinstall on any device.</p>
+    <div class="info-box">
+      <strong>কীভাবে কাজ করে:</strong><br>
+      আপনার project list একটি private GitHub Gist-এ save হবে।
+      নতুন device বা reinstall-এর পর Token ও Gist ID দিলেই সব ফিরে আসবে।
+      Token-এ শুধু <strong>gist</strong> scope দিলেই চলবে।
+    </div>
+    <div class="fg">
+      <label>GitHub Personal Access Token</label>
+      <input type="password" id="sToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off" />
+      <p class="hint">github.com/settings/tokens → Tokens (classic) → scope: ✅ gist</p>
+    </div>
+    <div class="fg">
+      <label>Gist ID &nbsp;<span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(খালি রাখলে নতুন Gist তৈরি হবে)</span></label>
+      <input type="text" id="sGistId" placeholder="abc123def456abc123..." autocomplete="off" />
+      <p class="hint" id="sGistHint"></p>
+    </div>
+    <div class="brow">
+      <button class="btn btn-ghost" onclick="closeModal('mSetup')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSetup()">Save &amp; Sync</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ Toast Container ══ -->
+<div id="toasts"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════════════ -->
+<script>
+// ─────────────────────────────────────────
+//  Constants
+// ─────────────────────────────────────────
+const STORE_KEY  = 'saikat_dash_v3';
+const CFG_KEY    = 'saikat_cfg_v3';
+const GIST_FILE  = 'saikat_dashboard.json';
+
+// ─────────────────────────────────────────
+//  State
+// ─────────────────────────────────────────
+let projects    = [];
+let cfg         = { token: '', gistId: '' };
+let editingId   = null;           // null = add mode, string = edit mode
+let pwdCtx      = null;           // { action: 'lock'|'unlock', id }
+let unlocked    = new Set();      // temporarily unlocked project IDs
+
+// ─────────────────────────────────────────
+//  Boot
+// ─────────────────────────────────────────
+window.addEventListener('load', async () => {
+  loadCfg();
+  await loadProjects();
+  render();
+  setupPWA();
+  setTimeout(() => document.getElementById('loader').classList.add('hide'), 400);
+});
+
+// ─────────────────────────────────────────
+//  Config
+// ─────────────────────────────────────────
+function loadCfg() {
+  try { const r = localStorage.getItem(CFG_KEY); if (r) cfg = JSON.parse(r); } catch(e){}
+}
+function saveCfg() { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }
+
+// ─────────────────────────────────────────
+//  Load Projects
+// ─────────────────────────────────────────
+async function loadProjects() {
+  if (cfg.token && cfg.gistId) {
+    const data = await gistGet();
+    if (data !== null) {
+      projects = data;
+      localSave();
+      setSyncDot('synced');
+      return;
+    }
+    setSyncDot('error');
+  }
+  // Fallback: localStorage
+  try { const r = localStorage.getItem(STORE_KEY); if (r) projects = JSON.parse(r); } catch(e){}
+  if (!cfg.token || !cfg.gistId) showSetupBanner();
+}
+
+// ─────────────────────────────────────────
+//  Save Projects
+// ─────────────────────────────────────────
+function localSave() { localStorage.setItem(STORE_KEY, JSON.stringify(projects)); }
+
+async function saveProjects() {
+  localSave();
+  if (cfg.token && cfg.gistId) {
+    setSyncDot('syncing');
+    const ok = await gistPatch(projects);
+    setSyncDot(ok ? 'synced' : 'error');
+    if (!ok) toast('Cloud sync failed — saved locally only', 'err');
+  }
+  render();
+}
+
+// ─────────────────────────────────────────
+//  GitHub Gist API
+// ─────────────────────────────────────────
+function ghHeaders() {
+  return { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
+}
+
+async function gistGet() {
+  try {
+    const r = await fetch(`https://api.github.com/gists/${cfg.gistId}`, { headers: ghHeaders() });
+    if (!r.ok) return null;
+    const d = await r.json();
+    const f = d.files && d.files[GIST_FILE];
+    return f ? JSON.parse(f.content) : null;
+  } catch(e) { return null; }
+}
+
+async function gistPatch(data) {
+  try {
+    const r = await fetch(`https://api.github.com/gists/${cfg.gistId}`, {
+      method: 'PATCH', headers: ghHeaders(),
+      body: JSON.stringify({ files: { [GIST_FILE]: { content: JSON.stringify(data, null, 2) } } })
+    });
+    return r.ok;
+  } catch(e) { return false; }
+}
+
+async function gistCreate(data) {
+  try {
+    const r = await fetch('https://api.github.com/gists', {
+      method: 'POST', headers: ghHeaders(),
+      body: JSON.stringify({ description: 'Saikat Dashboard Projects', public: false,
+        files: { [GIST_FILE]: { content: JSON.stringify(data, null, 2) } } })
+    });
+    if (!r.ok) return null;
+    const d = await r.json();
+    return d.id;
+  } catch(e) { return null; }
+}
+
+// ─────────────────────────────────────────
+//  Sync Dot
+// ─────────────────────────────────────────
+function setSyncDot(s) {
+  const d = document.getElementById('syncDot');
+  d.className = 'sync-dot ' + s;
+  d.title = { syncing: 'Syncing to cloud…', synced: 'Synced ✅', error: 'Sync error ❌' }[s] || 'Not connected';
+}
+
+// ─────────────────────────────────────────
+//  Password Hashing (SHA-256)
+// ─────────────────────────────────────────
+async function hashPwd(p) {
+  const enc  = new TextEncoder();
+  const buf  = await crypto.subtle.digest('SHA-256', enc.encode(p + '_saikat_v1'));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+async function checkPwd(p, h) { return await hashPwd(p) === h; }
+
+// ─────────────────────────────────────────
+//  Render
+// ─────────────────────────────────────────
+function render() {
+  const total  = projects.length;
+  const locked = projects.filter(p => p.locked).length;
+  document.getElementById('heroStats').innerHTML = `
+    <div class="stat"><span class="stat-num">${total}</span><span class="stat-label">Projects</span></div>
+    <div class="stat"><span class="stat-num">${locked}</span><span class="stat-label">Secured</span></div>
+    <div class="stat"><span class="stat-num">24/7</span><span class="stat-label">Uptime</span></div>`;
+
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  if (!projects.length) {
+    grid.innerHTML = `<div class="empty"><div class="empty-ico">🚀</div><h3>No Projects Yet</h3><p>Click the <strong style="color:var(--green)">+</strong> button to add your first project.</p></div>`;
+    return;
+  }
+
+  projects.forEach((p, i) => {
+    const isOpen = unlocked.has(p.id);
+    const card   = document.createElement('div');
+    card.className = `card${p.locked && !isOpen ? ' is-locked' : ''}`;
+    card.style.animationDelay = `${i * 0.06}s`;
+    card.innerHTML = `
+      <div class="card-top">
+        <div class="card-icon-wrap">${p.icon || '📁'}</div>
+        <div class="card-btns">
+          ${p.locked && !isOpen
+            ? `<button class="cbtn locked-icon" title="Password protected — click to unlock" onclick="askUnlock('${p.id}')">🔒</button>`
+            : `
+              <button class="cbtn" title="Edit" onclick="openEdit('${p.id}')">✏️</button>
+              <button class="cbtn danger" title="Delete" onclick="askDelete('${p.id}')">🗑️</button>
+              <button class="cbtn" title="${p.locked ? 'Re-lock' : 'Lock with password'}" onclick="${p.locked ? `relock('${p.id}')` : `openLock('${p.id}')`}">${p.locked ? '🔓' : '🔒'}</button>
+            `}
+          <a class="card-arrow" href="${p.url}" target="_blank" rel="noopener" ${p.locked && !isOpen ? 'tabindex="-1" style="pointer-events:none;opacity:0.25"' : ''}>↗</a>
+        </div>
+      </div>
+      <div class="card-tag">${p.tag || 'Project'}</div>
+      <h2>${p.title}</h2>
+      <p>${p.desc || ''}</p>
+      ${p.locked && !isOpen ? `
+        <div class="lock-veil">
+          <div class="lock-veil-inner">
+            <div class="lv-icon">🔒</div>
+            <p>Password Protected</p>
+            <button class="unlock-btn" onclick="askUnlock('${p.id}')">Unlock</button>
+          </div>
+        </div>` : ''}`;
+    grid.appendChild(card);
+  });
+}
+
+// ─────────────────────────────────────────
+//  Add / Edit Project
+// ─────────────────────────────────────────
+function openAdd() {
+  editingId = null;
+  document.getElementById('mProjTitle').textContent = 'Add Project';
+  document.getElementById('mProjSub').textContent   = 'Fill in the details for your new project';
+  ['fIcon','fTag','fTitle','fDesc','fUrl'].forEach(id => document.getElementById(id).value = '');
+  openModal('mProject');
+  setTimeout(() => document.getElementById('fTitle').focus(), 300);
+}
+
+function openEdit(id) {
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  editingId = id;
+  document.getElementById('mProjTitle').textContent = 'Edit Project';
+  document.getElementById('mProjSub').textContent   = 'Update your project details';
+  document.getElementById('fIcon').value  = p.icon  || '';
+  document.getElementById('fTag').value   = p.tag   || '';
+  document.getElementById('fTitle').value = p.title || '';
+  document.getElementById('fDesc').value  = p.desc  || '';
+  document.getElementById('fUrl').value   = p.url   || '';
+  openModal('mProject');
+}
+
+async function submitProject() {
+  const icon  = (document.getElementById('fIcon').value.trim()  || '📁');
+  const tag   = (document.getElementById('fTag').value.trim()   || 'Project');
+  const title =  document.getElementById('fTitle').value.trim();
+  const desc  =  document.getElementById('fDesc').value.trim();
+  const url   =  document.getElementById('fUrl').value.trim();
+
+  if (!title) { toast('Project title is required', 'err'); return; }
+  if (!url)   { toast('Project URL is required', 'err');   return; }
+
+  if (editingId) {
+    const i = projects.findIndex(p => p.id === editingId);
+    if (i !== -1) { projects[i] = { ...projects[i], icon, tag, title, desc, url }; }
+    toast('Project updated ✅', 'ok');
+  } else {
+    projects.push({ id: 'p' + Date.now(), icon, tag, title, desc, url, locked: false, passwordHash: null });
+    toast('Project added ✅', 'ok');
+  }
+  closeModal('mProject');
+  await saveProjects();
+}
+
+// ─────────────────────────────────────────
+//  Delete
+// ─────────────────────────────────────────
+function askDelete(id) {
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  if (confirm(`Delete "${p.title}"?\n\nThis will remove it from the dashboard and cloud backup permanently.`)) {
+    doDelete(id);
+  }
+}
+async function doDelete(id) {
+  projects = projects.filter(p => p.id !== id);
+  unlocked.delete(id);
+  toast('Project deleted', 'inf');
+  await saveProjects();
+}
+
+// ─────────────────────────────────────────
+//  Lock
+// ─────────────────────────────────────────
+function openLock(id) {
+  pwdCtx = { action: 'lock', id };
+  document.getElementById('mPwdTitle').textContent       = '🔒 Lock Project';
+  document.getElementById('mPwdSub').textContent         = 'Set a password to protect this project';
+  document.getElementById('mPwdLabel').textContent       = 'New Password';
+  document.getElementById('fPwdConfirmWrap').style.display = '';
+  document.getElementById('mPwdOk').textContent          = 'Lock Project';
+  document.getElementById('fPwd').value = document.getElementById('fPwdConfirm').value = '';
+  openModal('mPassword');
+  setTimeout(() => document.getElementById('fPwd').focus(), 300);
+}
+
+// ─────────────────────────────────────────
+//  Unlock
+// ─────────────────────────────────────────
+function askUnlock(id) {
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  pwdCtx = { action: 'unlock', id };
+  document.getElementById('mPwdTitle').textContent       = '🔓 Unlock Project';
+  document.getElementById('mPwdSub').textContent         = `Enter password for "${p.title}"`;
+  document.getElementById('mPwdLabel').textContent       = 'Password';
+  document.getElementById('fPwdConfirmWrap').style.display = 'none';
+  document.getElementById('mPwdOk').textContent          = 'Unlock';
+  document.getElementById('fPwd').value = '';
+  openModal('mPassword');
+  setTimeout(() => document.getElementById('fPwd').focus(), 300);
+}
+
+function relock(id) {
+  unlocked.delete(id);
+  render();
+  toast('Project locked 🔒', 'inf');
+}
+
+async function submitPwd() {
+  const pwd = document.getElementById('fPwd').value;
+  if (!pwdCtx) return;
+
+  if (pwdCtx.action === 'lock') {
+    const conf = document.getElementById('fPwdConfirm').value;
+    if (!pwd)          { toast('Password cannot be empty', 'err');       return; }
+    if (pwd.length < 4){ toast('Minimum 4 characters required', 'err');  return; }
+    if (pwd !== conf)  { toast('Passwords do not match ❌', 'err');       return; }
+    const h = await hashPwd(pwd);
+    const i = projects.findIndex(p => p.id === pwdCtx.id);
+    if (i !== -1) { projects[i].locked = true; projects[i].passwordHash = h; unlocked.delete(pwdCtx.id); }
+    closeModal('mPassword');
+    toast('Project locked 🔒', 'ok');
+    await saveProjects();
+
+  } else if (pwdCtx.action === 'unlock') {
+    if (!pwd) { toast('Enter password', 'err'); return; }
+    const p  = projects.find(x => x.id === pwdCtx.id);
+    const ok = await checkPwd(pwd, p.passwordHash);
+    if (ok) {
+      unlocked.add(pwdCtx.id);
+      closeModal('mPassword');
+      toast('Unlocked! ✅', 'ok');
+      render();
+    } else {
+      toast('Wrong password ❌', 'err');
+      document.getElementById('fPwd').value = '';
+      document.getElementById('fPwd').focus();
+    }
+  }
+}
+
+// ─────────────────────────────────────────
+//  Setup / Cloud Sync
+// ─────────────────────────────────────────
+function showSetupBanner() {
+  document.getElementById('setupBanner').style.display = 'flex';
+}
+
+function openSetup() {
+  document.getElementById('sToken').value  = cfg.token  || '';
+  document.getElementById('sGistId').value = cfg.gistId || '';
+  document.getElementById('sGistHint').textContent = cfg.gistId
+    ? `Current: gist.github.com/${cfg.gistId}`
+    : 'No Gist connected — leave empty to create one automatically';
+  openModal('mSetup');
+}
+
+async function saveSetup() {
+  const token  = document.getElementById('sToken').value.trim();
+  const gistId = document.getElementById('sGistId').value.trim();
+  if (!token) { toast('GitHub token is required', 'err'); return; }
+
+  cfg.token  = token;
+  cfg.gistId = gistId;
+  saveCfg();
+  setSyncDot('syncing');
+  toast('Connecting to GitHub Gist…', 'inf');
+
+  if (!gistId) {
+    // Create brand new Gist
+    const newId = await gistCreate(projects);
+    if (newId) {
+      cfg.gistId = newId;
+      saveCfg();
+      setSyncDot('synced');
+      closeModal('mSetup');
+      document.getElementById('setupBanner').style.display = 'none';
+      toast('✅ New Gist created! ID: ' + newId, 'ok');
+      document.getElementById('sGistHint').textContent = `gist.github.com/${newId}`;
+    } else {
+      setSyncDot('error');
+      toast('❌ Could not create Gist — check token & scope (gist)', 'err');
+    }
+  } else {
+    // Connect to existing Gist and fetch data
+    const data = await gistGet();
+    if (data !== null) {
+      projects = data;
+      localSave();
+      setSyncDot('synced');
+      closeModal('mSetup');
+      document.getElementById('setupBanner').style.display = 'none';
+      toast('✅ Projects restored from cloud!', 'ok');
+      render();
+    } else {
+      // Gist accessible but no file yet — push current data
+      const ok = await gistPatch(projects);
+      if (ok) {
+        setSyncDot('synced');
+        closeModal('mSetup');
+        document.getElementById('setupBanner').style.display = 'none';
+        toast('✅ Connected & saved to Gist!', 'ok');
+      } else {
+        setSyncDot('error');
+        toast('❌ Could not reach Gist — check token & Gist ID', 'err');
+      }
+    }
+  }
+}
+
+// ─────────────────────────────────────────
+//  Modal helpers
+// ─────────────────────────────────────────
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Close on backdrop click
+document.querySelectorAll('.overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+});
+
+// Enter key submits
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (document.getElementById('mProject').classList.contains('open'))  submitProject();
+  if (document.getElementById('mPassword').classList.contains('open')) submitPwd();
+  if (document.getElementById('mSetup').classList.contains('open'))    saveSetup();
+});
+
+// ─────────────────────────────────────────
+//  Toast
+// ─────────────────────────────────────────
+function toast(msg, type = 'inf') {
+  const ico = { ok: '✅', err: '❌', inf: 'ℹ️' };
+  const el  = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${ico[type]||'ℹ️'}</span><span>${msg}</span>`;
+  document.getElementById('toasts').appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 350); }, 3500);
+}
+
+// ─────────────────────────────────────────
+//  PWA Install
+// ─────────────────────────────────────────
+let deferredPrompt = null;
+function setupPWA() {
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); deferredPrompt = e;
+    document.getElementById('installBtn').style.display = 'inline-block';
+    setTimeout(() => { document.getElementById('installBanner').style.display = 'flex'; }, 5000);
+  });
+  window.addEventListener('appinstalled', () => {
+    document.getElementById('installBtn').style.display = 'none';
+    document.getElementById('installBanner').style.display = 'none';
+  });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+}
+function triggerInstall() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+*.suo
+*.user
+
+# SECURITY - NEVER upload these to GitHub
+# LocalHost Pro folder contains github_config.json with API token!
+Local Hosting/
+
+# Sensitive config files (API keys, tokens)
+github_config.json
+gh_links.json
+state.json
+locks.json
+versions.json
+config.yml
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Large binaries
+cloudflared.exe
+
+# Uploaded content
+uploads/
